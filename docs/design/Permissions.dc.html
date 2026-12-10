@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HR Bridge — permissions</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 360px; height: 780px; box-sizing: border-box; background: #FEF7FF; color: #1D1B20; font-family: Roboto, system-ui, sans-serif; padding: 24px; display: flex; flex-direction: column; justify-content: center; gap: 16px">
+  <svg width="40" height="40" viewBox="0 0 24 24" fill="#6750A4" aria-hidden="true"><path d="M17.71 7.71L12 2h-1v7.59L6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 11 14.41V22h1l5.71-5.71-4.3-4.29 4.3-4.29zM13 5.83l1.88 1.88L13 9.59V5.83zm1.88 10.46L13 18.17v-3.76l1.88 1.88z"></path></svg>
+  <h1 style="margin: 0; font-size: 24px; line-height: 32px; font-weight: 400">Bluetooth access needed</h1>
+  <p style="margin: 0; font-size: 14px; line-height: 20px; letter-spacing: 0.25px; color: #49454F">HR Bridge reads heart rate from a Bluetooth sensor and relays it to your watch, bike trainer or app. It shows a notification while the bridge is running.</p>
+  <button style="height: 48px; margin-top: 8px; border: 0; border-radius: 24px; background: #6750A4; color: #FFFFFF; font-size: 14px; font-weight: 500; letter-spacing: 0.1px; cursor: pointer">Grant permissions</button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":360,"height":780}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

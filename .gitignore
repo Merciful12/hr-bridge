@@ -1,0 +1,28 @@
+# Gradle / Kotlin
+.gradle/
+.kotlin/
+build/
+
+# Machine-specific SDK path
+local.properties
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Android Studio / build artifacts
+captures/
+*.apk
+*.aab
+*.keystore
+*.jks
+
+# macOS
+.DS_Store
+
+# Local test setup (device ids, MAC addresses, local paths)
+AGENTS.local.md
+
+# Local working plan (stages, test log, future ideas)
+PLAN.md

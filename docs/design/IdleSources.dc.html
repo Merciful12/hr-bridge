@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HR Bridge — choosing source</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button,input{font-family:inherit}
+</style>
+</helmet>
+<div style="position: relative; width: 360px; height: 980px; box-sizing: border-box; background: #FEF7FF; color: #1D1B20; font-family: Roboto, system-ui, sans-serif; overflow: hidden">
+<div style="display: flex; flex-direction: column; gap: 16px; padding: 16px 16px 96px">
+<div style="display: flex; flex-direction: column; align-items: center; padding-top: 8px">
+  <span style="font-size: 72px; line-height: 80px; color: #49454F">--</span>
+  <span style="font-size: 16px; line-height: 24px; letter-spacing: 0.15px; color: #49454F">bpm</span>
+</div>
+<div style="display: flex; flex-direction: column; padding: 4px 0; background: #E6E0E9; border-radius: 12px; overflow: hidden">
+  <button aria-expanded="true" style="width: 100%; border: 0; background: transparent; text-align: left; cursor: pointer; display: flex; align-items: center; gap: 12px; min-height: 56px; box-sizing: border-box; padding: 0 16px; color: #1D1B20">
+    <span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 5px; background: #79747E; flex: none"></span>
+    <span style="flex: 1; font-size: 16px; line-height: 24px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Google Fitbit Air</span>
+    <span style="display: flex; align-items: center; gap: 2px; font-size: 14px; font-weight: 500; color: #6750A4">Done<svg width="20" height="20" viewBox="0 0 24 24" fill="#6750A4" aria-hidden="true"><path d="M12 8l-6 6 1.41 1.41L12 10.83l4.59 4.58L18 14z"></path></svg></span>
+  </button>
+  <div style="height: 1px; background: #CAC4D0"></div>
+  <label style="display: flex; align-items: center; gap: 4px; min-height: 52px; padding: 0 16px 0 4px; cursor: pointer">
+    <input type="radio" name="src" checked style="width: 20px; height: 20px; margin: 12px; accent-color: #6750A4">
+    <span style="display: flex; flex-direction: column"><span style="font-size: 16px; line-height: 24px">Google Fitbit Air</span></span>
+  </label>
+  <label style="display: flex; align-items: center; gap: 4px; min-height: 52px; padding: 0 16px 0 4px; cursor: pointer">
+    <input type="radio" name="src" style="width: 20px; height: 20px; margin: 12px; accent-color: #6750A4">
+    <span style="display: flex; flex-direction: column"><span style="font-size: 16px; line-height: 24px">Pebble 677A</span></span>
+  </label>
+  <label style="display: flex; align-items: center; gap: 4px; min-height: 52px; padding: 0 16px 0 4px; cursor: pointer">
+    <input type="radio" name="src" style="width: 20px; height: 20px; margin: 12px; accent-color: #6750A4">
+    <span style="display: flex; flex-direction: column"><span style="font-size: 16px; line-height: 24px">fenix 7 Pro</span></span>
+  </label>
+  <span style="padding: 12px 16px 4px; font-size: 12px; line-height: 16px; letter-spacing: 0.5px; font-weight: 500; color: #49454F">Other paired devices</span>
+  <label style="display: flex; align-items: center; gap: 4px; min-height: 52px; padding: 0 16px 0 4px; cursor: pointer">
+    <input type="radio" name="src" style="width: 20px; height: 20px; margin: 12px; accent-color: #6750A4">
+    <span style="display: flex; flex-direction: column"><span style="font-size: 16px; line-height: 24px">WH-1000XM4</span></span>
+  </label>
+  <div style="height: 1px; background: #CAC4D0"></div>
+  <div style="height: 4px; background: #E8DEF8; position: relative; overflow: hidden"><div style="position: absolute; left: 0; top: 0; bottom: 0; width: 45%; background: #6750A4"></div></div>
+  <button style="display: flex; align-items: center; gap: 16px; width: 100%; min-height: 56px; padding: 8px 16px; border: 0; background: transparent; text-align: left; cursor: pointer">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="#49454F" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"></path></svg>
+    <span style="display: flex; flex-direction: column"><span style="font-size: 16px; line-height: 24px; color: #1D1B20">Searching nearby sensors…</span><span style="font-size: 14px; line-height: 20px; color: #49454F">Tap to stop</span></span>
+  </button>
+  <div style="height: 1px; background: #CAC4D0"></div>
+  <div style="display: flex; align-items: center; gap: 12px; min-height: 56px; box-sizing: border-box; padding: 0 16px; color: #1D1B20">
+    <span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 5px; background: #79747E; flex: none"></span>
+    <span style="flex: 1; font-size: 16px; line-height: 24px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Receiver</span>
+    <span style="font-size: 14px; line-height: 20px; color: #49454F; white-space: nowrap">Starts with the bridge</span>
+  </div>
+</div>
+<div style="display: flex; flex-direction: column">
+  <div style="height: 1px; background: #CAC4D0"></div>
+  <button aria-expanded="false" style="display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 8px 0 0; border: 0; background: transparent; color: #1D1B20; font-size: 16px; cursor: pointer">Advanced<svg width="24" height="24" viewBox="0 0 24 24" fill="#49454F" aria-hidden="true"><path d="M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z"></path></svg></button>
+  <div style="height: 1px; background: #CAC4D0"></div>
+  <button aria-expanded="false" style="display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 8px 0 0; border: 0; background: transparent; color: #1D1B20; font-size: 16px; cursor: pointer">Log<svg width="24" height="24" viewBox="0 0 24 24" fill="#49454F" aria-hidden="true"><path d="M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z"></path></svg></button>
+</div>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 16px 16px; background: #FEF7FF; border-top: 1px solid #E7E0EC">
+  <button style="width: 100%; height: 48px; border: 0; border-radius: 24px; background: #6750A4; color: #FFFFFF; font-size: 14px; font-weight: 500; letter-spacing: 0.1px; cursor: pointer">Start Bridge</button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":360,"height":980}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

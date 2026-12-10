@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HR Bridge — advanced and log</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&amp;family=Roboto+Mono&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button,input{font-family:inherit}
+</style>
+</helmet>
+<div style="position: relative; width: 360px; height: 1000px; box-sizing: border-box; background: #FEF7FF; color: #1D1B20; font-family: Roboto, system-ui, sans-serif; overflow: hidden">
+<div style="display: flex; flex-direction: column; gap: 16px; padding: 16px 16px 96px">
+<div style="display: flex; flex-direction: column; align-items: center; padding-top: 8px">
+  <span style="font-size: 72px; line-height: 80px; color: #1D1B20">81</span>
+  <span style="font-size: 16px; line-height: 24px; letter-spacing: 0.15px; color: #49454F">bpm</span>
+</div>
+<div style="display: flex; flex-direction: column; padding: 4px 0; background: #E6E0E9; border-radius: 12px; overflow: hidden">
+  <div style="display: flex; align-items: center; gap: 12px; min-height: 56px; box-sizing: border-box; padding: 0 16px; color: #1D1B20">
+    <span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 5px; background: #1B7F3A; flex: none"></span>
+    <span style="flex: 1; font-size: 16px; line-height: 24px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Google Fitbit Air</span>
+    <span style="font-size: 14px; line-height: 20px; color: #49454F; white-space: nowrap">Streaming</span>
+  </div>
+  <div style="display: flex; align-items: center; gap: 12px; min-height: 56px; box-sizing: border-box; padding: 0 16px; color: #1D1B20">
+    <span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 5px; background: #B26A00; flex: none"></span>
+    <span style="flex: 1; font-size: 16px; line-height: 24px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Receiver</span>
+    <span style="font-size: 14px; line-height: 20px; color: #49454F; white-space: nowrap">Waiting to connect</span>
+  </div>
+</div>
+<div style="display: flex; flex-direction: column">
+  <div style="height: 1px; background: #CAC4D0"></div>
+  <button aria-expanded="true" style="display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 8px 0 0; border: 0; background: transparent; color: #1D1B20; font-size: 16px; cursor: pointer">Advanced<svg width="24" height="24" viewBox="0 0 24 24" fill="#49454F" aria-hidden="true"><path d="M12 8l-6 6 1.41 1.41L12 10.83l4.59 4.58L18 14z"></path></svg></button>
+  <div style="display: flex; flex-direction: column; gap: 4px; padding-bottom: 8px">
+    <span style="font-size: 14px; line-height: 20px; color: #49454F">Stop relaying after no data for</span>
+    <div role="radiogroup" aria-label="Stale timeout" style="display: flex; gap: 8px">
+      <button role="radio" aria-checked="false" style="height: 32px; padding: 0 16px; border: 1px solid #79747E; border-radius: 8px; background: transparent; color: #49454F; font-size: 14px; font-weight: 500">5 s</button>
+      <button role="radio" aria-checked="true" style="height: 32px; padding: 0 16px; border: 0; border-radius: 8px; background: #E8DEF8; color: #1D192B; font-size: 14px; font-weight: 500">15 s</button>
+      <button role="radio" aria-checked="false" style="height: 32px; padding: 0 16px; border: 1px solid #79747E; border-radius: 8px; background: transparent; color: #49454F; font-size: 14px; font-weight: 500">30 s</button>
+    </div>
+    <label style="display: flex; align-items: center; gap: 16px; min-height: 56px; cursor: pointer">
+      <span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 16px; line-height: 24px">Report sensor contact</span><span style="font-size: 14px; line-height: 20px; color: #49454F">Flag 0x06 in relayed packets</span></span>
+      <span aria-hidden="true" style="position: relative; width: 52px; height: 32px; flex: none; border-radius: 16px; background: #6750A4"><span style="position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; border-radius: 12px; background: #FFFFFF"></span></span>
+      <input type="checkbox" checked aria-label="Report sensor contact" style="position: absolute; opacity: 0; width: 1px; height: 1px">
+    </label>
+    <div style="display: flex; align-items: center; gap: 8px; padding-top: 8px">
+      <span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 16px; line-height: 24px">Battery optimization is on</span><span style="font-size: 14px; line-height: 20px; color: #49454F">Turn it off if the bridge stops with the screen off</span></span>
+      <button style="height: 40px; padding: 0 12px; border: 0; border-radius: 20px; background: transparent; color: #6750A4; font-size: 14px; font-weight: 500">Settings</button>
+    </div>
+  </div>
+  <div style="height: 1px; background: #CAC4D0"></div>
+  <button aria-expanded="true" style="display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 8px 0 0; border: 0; background: transparent; color: #1D1B20; font-size: 16px; cursor: pointer">Log<svg width="24" height="24" viewBox="0 0 24 24" fill="#49454F" aria-hidden="true"><path d="M12 8l-6 6 1.41 1.41L12 10.83l4.59 4.58L18 14z"></path></svg></button>
+  <div style="font-family: 'Roboto Mono', ui-monospace, monospace; font-size: 11px; line-height: 16px; color: #49454F; white-space: pre-line; overflow-wrap: anywhere">12:57:45  Source: first heart rate sample (78 bpm)
+12:57:01  Source: 0x2A37 notifications enabled
+12:57:01  Source: connected, discovering services…
+12:56:16  Server: BLE advertising 0x180D started
+12:56:16  Service: bridge active (Google Fitbit Air)</div>
+</div>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 16px 16px; background: #FEF7FF; border-top: 1px solid #E7E0EC">
+  <button style="width: 100%; height: 48px; border: 0; border-radius: 24px; background: #B3261E; color: #FFFFFF; font-size: 14px; font-weight: 500; letter-spacing: 0.1px; cursor: pointer">Stop Bridge</button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":360,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

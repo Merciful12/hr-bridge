@@ -1,0 +1,98 @@
+{
+"v": 3,
+"createdOnFiles": {
+"v": 1,
+"at": "2026-12-10T13:20:00Z"
+},
+"title": "HR Bridge — simplified screen",
+"launch": {
+"view": "canvas"
+},
+"pages": [],
+"boards": {
+"Permissions.dc.html": {
+"x": 0,
+"y": 0,
+"w": 360,
+"h": 780,
+"title": "0 · No permissions"
+},
+"Main.dc.html": {
+"x": 440,
+"y": 0,
+"w": 360,
+"h": 780,
+"title": "1 · Idle"
+},
+"IdleSources.dc.html": {
+"x": 880,
+"y": 0,
+"w": 360,
+"h": 980,
+"title": "2 · Idle, choosing source"
+},
+"RunningWaiting.dc.html": {
+"x": 1320,
+"y": 0,
+"w": 360,
+"h": 780,
+"title": "3 · Running, waiting for Fitbit"
+},
+"RunningLive.dc.html": {
+"x": 1760,
+"y": 0,
+"w": 360,
+"h": 780,
+"title": "4 · Running, live"
+},
+"RunningDetails.dc.html": {
+"x": 2200,
+"y": 0,
+"w": 360,
+"h": 1000,
+"title": "5 · Running, Advanced + Log open"
+},
+"Icons.dc.html": {
+"x": 0,
+"y": 2000,
+"w": 1160,
+"h": 700,
+"title": "App icon concepts"
+}
+},
+"order": [
+"Permissions.dc.html",
+"Main.dc.html",
+"IdleSources.dc.html",
+"RunningWaiting.dc.html",
+"RunningLive.dc.html",
+"RunningDetails.dc.html",
+"Icons.dc.html"
+],
+"notes": {
+"title": {
+"x": 0,
+"y": -300,
+"text": "HR Bridge — one screen, by state",
+"kind": "title1",
+"maxW": 2560
+},
+"legend": {
+"x": 0,
+"y": 1100,
+"w": 560,
+"size": "m",
+"fill": "blue",
+"text": "Material 3 Compose mapping\n• Start / Stop: Button pinned in Scaffold bottomBar (error colors for Stop)\n• BPM: Text 72sp, always present (\"--\" when stopped or no data)\n• Status: Card(surfaceContainerHighest) with Source and Receiver rows in every state\n• Source row while stopped: clickable, expands RadioButton list + LinearProgressIndicator scan inside the card\n• Google Health hint: Card(secondaryContainer) + Button, AnimatedVisibility\n• Advanced / Log: Row + expand Icon, HorizontalDivider; FilterChip ×3, Switch, battery row + TextButton\nColors: default M3 baseline scheme. No extra dependencies."
+},
+"rules": {
+"x": 640,
+"y": 1100,
+"w": 560,
+"size": "m",
+"fill": "orange",
+"text": "Layout rules\n• Start/Stop never moves: pinned to the bottom\n• Same skeleton stopped and running: BPM, then the Source/Receiver card; only texts and dots change\n• Hint (Fitbit): silence ≠ NONE; (other sensor): SILENT_INITIAL or SIGNAL_LOST, no button; appears/disappears animated\n• Receiver hint: heart rate fresh, advertising, no subscriber for 30 s → explain turning off the watch's phone connection\n• Battery notice (in Advanced): only if not exempt from battery optimization\n• Advanced and Log collapsed by default"
+}
+},
+"designSystems": []
+}
