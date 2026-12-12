@@ -31,6 +31,7 @@ class HrSourceClient(
     private val onLog: (String) -> Unit,
 ) {
     private val mainHandler = Handler(Looper.getMainLooper())
+    private val gattLock = Any()
 
     @Volatile
     private var targetDevice: BluetoothDevice? = null
@@ -38,8 +39,7 @@ class HrSourceClient(
     @Volatile
     private var gatt: BluetoothGatt? = null
 
-    @Volatile
-    private var closingGatt: BluetoothGatt? = null
+    private val closingGatts = mutableSetOf<BluetoothGatt>()
 
     @Volatile
     private var isRunning = false
@@ -64,8 +64,11 @@ class HrSourceClient(
     fun stop() {
         isRunning = false
         mainHandler.removeCallbacks(reconnectRunnable)
-        val currentGatt = gatt
-        gatt = null
+        val currentGatt = synchronized(gattLock) {
+            val prev = gatt
+            gatt = null
+            prev
+        }
         targetDevice = null
         if (currentGatt != null) {
             unsubscribeAndClose(currentGatt)
@@ -94,7 +97,7 @@ class HrSourceClient(
 
         // Write 0x0000 to CCCD so shared-link devices (bands also connected to their companion app)
         // actually stop streaming 0x2A37 instead of keeping notifications active after disconnect().
-        synchronized(this) { closingGatt = g }
+        synchronized(gattLock) { closingGatts.add(g) }
         val written = try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 g.writeDescriptor(cccd, BluetoothGattDescriptor.DISABLE_NOTIFICATION_VALUE) ==
@@ -118,14 +121,7 @@ class HrSourceClient(
     }
 
     private fun finalizeClose(g: BluetoothGatt) {
-        val shouldClose = synchronized(this) {
-            if (closingGatt == g) {
-                closingGatt = null
-                true
-            } else {
-                false
-            }
-        }
+        val shouldClose = synchronized(gattLock) { closingGatts.remove(g) }
         if (shouldClose) {
             closeGattNow(g)
         }
@@ -145,8 +141,11 @@ class HrSourceClient(
             if (!isRunning) return@post
             val device = targetDevice ?: return@post
             onLog("Source: force reconnect ($reason)")
-            val currentGatt = gatt
-            gatt = null
+            val currentGatt = synchronized(gattLock) {
+                val prev = gatt
+                gatt = null
+                prev
+            }
             try {
                 currentGatt?.disconnect()
                 currentGatt?.close()
@@ -160,12 +159,20 @@ class HrSourceClient(
         if (!isRunning) return
         onStateChanged(SourceConnectionState.CONNECTING)
         onLog("Source: connecting to ${device.name ?: device.address} (autoConnect=$autoConnect)")
-        try {
-            gatt?.close()
-        } catch (_: Throwable) {
+        val newGatt = synchronized(gattLock) {
+            try {
+                gatt?.close()
+            } catch (_: Throwable) {
+            }
+            val created = try {
+                device.connectGatt(context, autoConnect, gattCallback, BluetoothDevice.TRANSPORT_LE)
+            } catch (e: SecurityException) {
+                onLog("Source: missing Bluetooth permission (${e.message})")
+                null
+            }
+            gatt = created
+            created
         }
-        val newGatt = device.connectGatt(context, autoConnect, gattCallback, BluetoothDevice.TRANSPORT_LE)
-        gatt = newGatt
         if (newGatt == null) {
             scheduleReconnect("connectGatt returned null")
         }
@@ -181,16 +188,25 @@ class HrSourceClient(
         mainHandler.postDelayed(reconnectRunnable, delayMs)
     }
 
+    private fun isCurrentGatt(g: BluetoothGatt): Boolean =
+        synchronized(gattLock) { g === gatt }
+
+    private fun clearIfCurrentGatt(g: BluetoothGatt) {
+        synchronized(gattLock) {
+            if (gatt === g) gatt = null
+        }
+    }
+
     private val gattCallback = object : BluetoothGattCallback() {
         override fun onConnectionStateChange(g: BluetoothGatt, status: Int, newState: Int) {
-            if (g != gatt) return
+            if (!isCurrentGatt(g)) return
             if (status != BluetoothGatt.GATT_SUCCESS) {
                 onLog("Source: GATT error status=$status state=$newState")
                 try {
                     g.close()
                 } catch (_: Throwable) {
                 }
-                gatt = null
+                clearIfCurrentGatt(g)
                 scheduleReconnect("status=$status")
                 return
             }
@@ -203,7 +219,7 @@ class HrSourceClient(
                     if (!g.discoverServices()) {
                         onLog("Source: discoverServices() returned false")
                         g.close()
-                        gatt = null
+                        clearIfCurrentGatt(g)
                         scheduleReconnect("discoverServices failed")
                     }
                 }
@@ -214,14 +230,14 @@ class HrSourceClient(
                         g.close()
                     } catch (_: Throwable) {
                     }
-                    gatt = null
+                    clearIfCurrentGatt(g)
                     scheduleReconnect("disconnected")
                 }
             }
         }
 
         override fun onServicesDiscovered(g: BluetoothGatt, status: Int) {
-            if (g != gatt) return
+            if (!isCurrentGatt(g)) return
             if (status != BluetoothGatt.GATT_SUCCESS) {
                 onLog("Source: service discovery failed status=$status")
                 g.disconnect()
@@ -268,11 +284,11 @@ class HrSourceClient(
             descriptor: BluetoothGattDescriptor,
             status: Int,
         ) {
-            if (g == closingGatt) {
+            if (synchronized(gattLock) { g in closingGatts }) {
                 finalizeClose(g)
                 return
             }
-            if (g != gatt) return
+            if (!isCurrentGatt(g)) return
             if (descriptor.uuid == BleUuids.CCCD) {
                 if (status == BluetoothGatt.GATT_SUCCESS) {
                     onStateChanged(SourceConnectionState.STREAMING)
@@ -289,7 +305,7 @@ class HrSourceClient(
             characteristic: BluetoothGattCharacteristic,
             value: ByteArray,
         ) {
-            if (g != gatt) return
+            if (!isCurrentGatt(g)) return
             if (characteristic.uuid == BleUuids.HEART_RATE_MEASUREMENT) {
                 handleMeasurement(value)
             }
@@ -300,7 +316,7 @@ class HrSourceClient(
             g: BluetoothGatt,
             characteristic: BluetoothGattCharacteristic,
         ) {
-            if (g != gatt) return
+            if (!isCurrentGatt(g)) return
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU &&
                 characteristic.uuid == BleUuids.HEART_RATE_MEASUREMENT
             ) {
