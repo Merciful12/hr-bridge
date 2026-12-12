@@ -71,6 +71,9 @@ class HrBridgeService : Service() {
     private var streamingStartedElapsedMs: Long = 0L
 
     @Volatile
+    private var connectedStartedElapsedMs: Long = 0L
+
+    @Volatile
     private var lastSentElapsedMs: Long = 0L
 
     /** First successful source subscription since the BLE stack started; not moved by watchdog reconnects. */
@@ -238,6 +241,12 @@ class HrBridgeService : Service() {
                         streamingStartedElapsedMs = now
                         sourceClient?.forceReconnect("watchdog silence >${watchdogMs / 1000}s")
                     }
+                } else if (currentSourceState == SourceConnectionState.CONNECTED) {
+                    val since = connectedStartedElapsedMs
+                    if (since > 0L && (now - since) > CONNECT_WATCHDOG_MS) {
+                        connectedStartedElapsedMs = now
+                        sourceClient?.forceReconnect("connect timeout >${CONNECT_WATCHDOG_MS / 1000}s")
+                    }
                 }
 
                 val before = BridgeStateStore.state.value
@@ -278,7 +287,12 @@ class HrBridgeService : Service() {
             return false
         }
 
-        val bonded = HrSourceClient.findBondedCandidates(adapter)
+        val bonded = try {
+            HrSourceClient.findBondedCandidates(adapter)
+        } catch (e: SecurityException) {
+            BridgeStateStore.log("Service: missing Bluetooth permission (${e.message})")
+            return false
+        }
         val target = bonded.firstOrNull { !preferredName.isNullOrBlank() && it.name == preferredName }
             ?: bonded.firstOrNull { !preferredAddress.isNullOrBlank() && it.address == preferredAddress }
             ?: preferredAddress?.takeIf { BluetoothAdapter.checkBluetoothAddress(it) }?.let {
@@ -296,6 +310,7 @@ class HrBridgeService : Service() {
         lastSampleElapsedMs = 0L
         lastSentElapsedMs = 0L
         streamingStartedElapsedMs = 0L
+        connectedStartedElapsedMs = 0L
 
         val displayName = target.name ?: preferredName?.takeIf { it.isNotBlank() } ?: target.address
         BridgeStateStore.update {
@@ -341,15 +356,28 @@ class HrBridgeService : Service() {
             context = this,
             onStateChanged = { state ->
                 if (!bridgeActive || sourceClient !== client) return@HrSourceClient
-                if (state == SourceConnectionState.STREAMING) {
-                    streamingStartedElapsedMs = SystemClock.elapsedRealtime()
-                    if (firstSubscribedElapsedMs == 0L) firstSubscribedElapsedMs = streamingStartedElapsedMs
+                val now = SystemClock.elapsedRealtime()
+                when (state) {
+                    SourceConnectionState.STREAMING -> {
+                        streamingStartedElapsedMs = now
+                        connectedStartedElapsedMs = 0L
+                        if (firstSubscribedElapsedMs == 0L) firstSubscribedElapsedMs = now
+                    }
+                    SourceConnectionState.CONNECTED -> {
+                        if (connectedStartedElapsedMs == 0L) connectedStartedElapsedMs = now
+                    }
+                    SourceConnectionState.CONNECTING,
+                    SourceConnectionState.DISCONNECTED,
+                    -> {
+                        connectedStartedElapsedMs = 0L
+                    }
                 }
-                BridgeStateStore.update { it.copy(sourceState = state, silence = computeSilence(SystemClock.elapsedRealtime())) }
+                BridgeStateStore.update { it.copy(sourceState = state, silence = computeSilence(now)) }
                 refreshNotification(force = true)
             },
             onHeartRate = { sample ->
                 if (!bridgeActive || sourceClient !== client) return@HrSourceClient
+                if (sample.contactSupported && !sample.contactDetected) return@HrSourceClient
                 val now = SystemClock.elapsedRealtime()
                 lastBpm = sample.bpm
                 lastSampleElapsedMs = now
@@ -391,6 +419,7 @@ class HrBridgeService : Service() {
         lastSampleElapsedMs = 0L
         lastSentElapsedMs = 0L
         streamingStartedElapsedMs = 0L
+        connectedStartedElapsedMs = 0L
         firstSubscribedElapsedMs = 0L
 
         BridgeStateStore.update {
@@ -553,6 +582,7 @@ class HrBridgeService : Service() {
         private const val KEEPALIVE_INTERVAL_MS = 1000L
         private const val NOTIFICATION_THROTTLE_MS = 2500L
         private const val WATCHDOG_MIN_MS = 45_000L
+        private const val CONNECT_WATCHDOG_MS = 30_000L
         const val SILENCE_HINT_MS = 10_000L
     }
 }

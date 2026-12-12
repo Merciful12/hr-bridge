@@ -30,6 +30,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -60,6 +61,8 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -114,8 +117,11 @@ private const val START_PENDING_TIMEOUT_MS = 2_000L
 /** A receiver that has not subscribed by then is likely blocked, not still searching. */
 private const val RECEIVER_HINT_DELAY_MS = 30_000L
 
-private val StatusOk = Color(0xFF1B7F3A)
-private val StatusWait = Color(0xFFB26A00)
+@Composable
+private fun statusOkColor(): Color = if (isSystemInDarkTheme()) Color(0xFF66D18A) else Color(0xFF1B7F3A)
+
+@Composable
+private fun statusWaitColor(): Color = if (isSystemInDarkTheme()) Color(0xFFF2B84B) else Color(0xFFB26A00)
 
 private enum class SourceGroup { BONDED, LAST_USED, SCANNED, OTHER_PAIRED }
 
@@ -132,7 +138,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            MaterialTheme {
+            val colorScheme = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()
+            MaterialTheme(colorScheme = colorScheme) {
                 HrBridgeScreen()
             }
         }
@@ -449,7 +456,12 @@ private fun HrBridgeScreen() {
                                     putExtra(HrBridgeService.EXTRA_STALE_TIMEOUT_SEC, staleTimeoutSec)
                                     putExtra(HrBridgeService.EXTRA_REPORT_CONTACT, reportContact)
                                 }
-                                ContextCompat.startForegroundService(context, startIntent)
+                                runCatching {
+                                    ContextCompat.startForegroundService(context, startIntent)
+                                }.onFailure { e ->
+                                    startPending = false
+                                    BridgeStateStore.log("UI: startForegroundService failed: ${e.javaClass.simpleName}: ${e.message}")
+                                }
                             }
                         },
                         enabled = running || (bluetoothOn && hasSelection && !restartCooldown && !startPending),
@@ -739,10 +751,10 @@ private fun sourceStatus(state: BridgeState): StatusLine {
     return when {
         !state.bluetoothEnabled -> StatusLine(MaterialTheme.colorScheme.outline, title, "Bluetooth is off")
         state.sourceName.isBlank() -> StatusLine(error, title, "Not found")
-        state.sourceState != SourceConnectionState.STREAMING -> StatusLine(StatusWait, title, "Connecting…")
-        state.isSampleFresh -> StatusLine(StatusOk, title, "Streaming")
+        state.sourceState != SourceConnectionState.STREAMING -> StatusLine(statusWaitColor(), title, "Connecting…")
+        state.isSampleFresh -> StatusLine(statusOkColor(), title, "Streaming")
         state.silence == SilenceState.SIGNAL_LOST -> StatusLine(error, title, "No signal")
-        else -> StatusLine(StatusWait, title, "Waiting for data")
+        else -> StatusLine(statusWaitColor(), title, "Waiting for data")
     }
 }
 
@@ -750,11 +762,11 @@ private fun sourceStatus(state: BridgeState): StatusLine {
 private fun receiverStatus(state: BridgeState): StatusLine = when {
     !state.bluetoothEnabled -> StatusLine(MaterialTheme.colorScheme.outline, "Receiver", "Bluetooth is off")
     state.subscriberCount > 0 -> StatusLine(
-        StatusOk,
+        statusOkColor(),
         state.subscriberNames.joinToString().ifBlank { "Receiver" },
         "Connected",
     )
-    state.isAdvertising -> StatusLine(StatusWait, "Receiver", "Waiting to connect")
+    state.isAdvertising -> StatusLine(statusWaitColor(), "Receiver", "Waiting to connect")
     else -> StatusLine(MaterialTheme.colorScheme.outline, "Receiver", "Not broadcasting")
 }
 

@@ -39,6 +39,7 @@ class HrBroadcastServer(
     )
 
     private val queueLock = Any()
+    private val legacyNotifyLock = Any()
     private val subscribers = ConcurrentHashMap<String, DeviceQueueState>()
     private val bondedSubscribers = ConcurrentHashMap.newKeySet<String>()
 
@@ -164,10 +165,12 @@ class HrBroadcastServer(
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 server.notifyCharacteristicChanged(device, char, false, payload) == BluetoothStatusCodes.SUCCESS
             } else {
-                @Suppress("DEPRECATION")
-                char.value = payload
-                @Suppress("DEPRECATION")
-                server.notifyCharacteristicChanged(device, char, false)
+                synchronized(legacyNotifyLock) {
+                    @Suppress("DEPRECATION")
+                    char.value = payload
+                    @Suppress("DEPRECATION")
+                    server.notifyCharacteristicChanged(device, char, false)
+                }
             }
         } catch (_: Throwable) {
             false
@@ -213,13 +216,13 @@ class HrBroadcastServer(
         }
     }
 
-    private fun stopAdvertising() {
+    private fun stopAdvertising(notifyChange: Boolean = true) {
         try {
             advertiser?.stopAdvertising(advertiseCallback)
         } catch (_: Throwable) {
         }
         isAdvertising = false
-        onAdvertisingChanged(false)
+        if (notifyChange) onAdvertisingChanged(false)
     }
 
     private fun notifySubscriberCount() {
@@ -285,7 +288,7 @@ class HrBroadcastServer(
                         onLog("Server: subscriber disconnected (${device.name ?: device.address})")
                         notifySubscriberCount()
                         if (isRunning) {
-                            stopAdvertising()
+                            stopAdvertising(notifyChange = false)
                             startAdvertising()
                         }
                     }

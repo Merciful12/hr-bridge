@@ -26,6 +26,14 @@ class HeartRateParserTest {
     }
 
     @Test
+    fun parse8BitContactSupportedNotDetected() {
+        val sample = HeartRateParser.parse(byteArrayOf(0x04, 72))
+        assertEquals(72, sample?.bpm)
+        assertTrue(sample!!.contactSupported)
+        assertFalse(sample.contactDetected)
+    }
+
+    @Test
     fun parse16BitLittleEndian() {
         // flags=0x01 (16-bit), bpm=185 (0x00B9)
         val sample = HeartRateParser.parse(byteArrayOf(0x01, 0xB9.toByte(), 0x00))
