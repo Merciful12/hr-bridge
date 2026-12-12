@@ -3,6 +3,14 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+// CI passes -PappVersionCode / -PappVersionName (see .github/workflows/release.yml); local builds stay 1 / "1.0".
+val appVersionCode = (findProperty("appVersionCode") as String?)?.toInt() ?: 1
+val appVersionName = (findProperty("appVersionName") as String?) ?: "1.0"
+
+// Release signing key from the environment (CI secrets). Without it, release builds use the local debug key,
+// which is fine for sideloading but cannot update an APK published from CI.
+val releaseKeystore: String? = System.getenv("RELEASE_KEYSTORE_FILE")
+
 android {
     namespace = "com.hrbridge"
     // Platform 37.0 is the newest local SDK; Compose BOMs after 2026.09.00 need 37.1.
@@ -12,10 +20,21 @@ android {
         applicationId = "com.hrbridge"
         minSdk = 31
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = appVersionCode
+        versionName = appVersionName
         // The only native library is Compose's androidx.graphics.path; 32-bit ARM and x86 devices are deliberately unsupported.
         ndk { abiFilters += listOf("arm64-v8a") }
+    }
+
+    signingConfigs {
+        if (releaseKeystore != null) {
+            create("release") {
+                storeFile = file(releaseKeystore)
+                storePassword = System.getenv("RELEASE_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("RELEASE_KEY_ALIAS")
+                keyPassword = System.getenv("RELEASE_KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
@@ -26,7 +45,7 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(if (releaseKeystore != null) "release" else "debug")
         }
     }
 
