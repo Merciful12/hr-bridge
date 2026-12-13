@@ -25,7 +25,7 @@ Build a release APK (minified with R8, output at `app/build/outputs/apk/release/
 ./gradlew assembleRelease
 ```
 
-Local release builds are signed with your debug key, which is fine for sideloading on your own phone. Published APKs come from GitHub Releases: every push to `main` builds, signs and publishes a new version, so the app can be tracked with an updater such as Obtainium.
+Local release builds are signed with your debug key, which is fine for sideloading on your own phone. Published APKs come from GitHub Releases, built, signed and published by a manually run workflow, so the app can be tracked with an updater such as Obtainium.
 
 Run unit tests:
 

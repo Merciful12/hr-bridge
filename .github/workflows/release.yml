@@ -69,14 +69,15 @@ jobs:
 
           prev_tag=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || true)
           notes="$RUNNER_TEMP/release-notes.md"
+          log_filter=(--no-merges --invert-grep --grep='^Changelog: skip$')
           if [ -n "$prev_tag" ]; then
-            commits=$(git log "${prev_tag}..HEAD" --pretty=format:'- %s (%h)' --no-merges)
+            commits=$(git log "${prev_tag}..HEAD" --pretty=format:'- %s (%h)' "${log_filter[@]}")
             {
               echo "## What's Changed"
               if [ -n "$commits" ]; then
                 echo "$commits"
               else
-                echo "No new commits since ${prev_tag}."
+                echo "No listed changes since ${prev_tag}."
               fi
               printf '\n**Full Changelog**: https://github.com/%s/compare/%s...v%s\n' \
                 "$GITHUB_REPOSITORY" "$prev_tag" "$VERSION"
@@ -84,7 +85,7 @@ jobs:
           else
             {
               echo "## What's Changed"
-              git log --pretty=format:'- %s (%h)' --no-merges
+              git log --pretty=format:'- %s (%h)' "${log_filter[@]}"
             } > "$notes"
           fi
 
