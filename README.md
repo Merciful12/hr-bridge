@@ -2,6 +2,10 @@
 
 An Android app that reads live heart rate from a BLE heart-rate sensor (developed and tested with a Google Fitbit Air band) and re-broadcasts it as a standard BLE Heart Rate (`0x180D`) sensor, so watches, bike trainers, and fitness apps (tested with a Garmin fēnix 7 Pro) can use it. It exists because the band cannot connect directly to the watch.
 
+| Stopped | Waiting for heart rate | Relaying to the watch |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/idle.png" width="240" alt="Bridge stopped with Google Fitbit Air selected as the source"> | <img src="docs/screenshots/waiting.png" width="240" alt="Bridge running, waiting for data, with a hint to turn on heart rate sharing in Google Health"> | <img src="docs/screenshots/live.png" width="240" alt="Bridge relaying 71 bpm from Google Fitbit Air to a connected fenix 7 Pro"> |
+
 ## Requirements
 
 - Android 12 or newer (`minSdk 31`, `targetSdk 36`)
